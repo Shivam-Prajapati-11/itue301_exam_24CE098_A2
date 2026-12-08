@@ -35,7 +35,8 @@ export default function BookParcelPage() {
         if (!ignore) {
           setHubs(list);
           if (list.length > 0) {
-            setOriginHubId(list[0]._id);
+            const firstOperational = list.find((h) => h.isOperational);
+            setOriginHubId((firstOperational || list[0])._id);
           }
         }
       } catch (err) {
@@ -61,8 +62,16 @@ export default function BookParcelPage() {
     setError('');
     setBookedTrackingId('');
 
-    if (!originHubId || !destinationCity.trim()) {
-      setError('Origin hub and destination city are required.');
+    if (!originHubId) {
+      setError('Please select an origin hub.');
+      return;
+    }
+    if (!destinationCity.trim()) {
+      setError('Destination city is required.');
+      return;
+    }
+    if (!Number.isFinite(numericWeight) || numericWeight < 0.1 || numericWeight > 30) {
+      setError('Weight must be between 0.1 kg and 30 kg.');
       return;
     }
 
@@ -92,12 +101,22 @@ export default function BookParcelPage() {
   return (
     <section className="page-container">
       <div className="card form-card">
-        <h1>Book a Parcel</h1>
+        <h1 className="card-title">Book a Parcel</h1>
         <p className="subtitle">Enter shipment details to calculate charges and book.</p>
 
-        {error && <p className="error-text">{error}</p>}
+        {error && (
+          <div className="alert alert-error" role="alert">
+            {error}
+          </div>
+        )}
 
-        <form onSubmit={handleSubmit} className="form-stack">
+        {bookedTrackingId && (
+          <div className="alert alert-success" role="status">
+            Parcel booked successfully! Tracking ID: <strong>{bookedTrackingId}</strong>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="form-stack" noValidate>
           <label className="form-field">
             <span>Origin Hub</span>
             <select
@@ -142,35 +161,53 @@ export default function BookParcelPage() {
             />
           </label>
 
-          <label className="form-field">
+          <div className="form-field">
             <span>Service Type</span>
-            <select
-              value={serviceType}
-              onChange={(e) => setServiceType(e.target.value)}
-            >
-              <option value="standard">standard</option>
-              <option value="express">express</option>
-            </select>
-          </label>
+            <div className="service-selector" role="radiogroup" aria-label="Service Type">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={serviceType === 'standard'}
+                className={`service-option ${serviceType === 'standard' ? 'service-option-active' : ''}`}
+                onClick={() => setServiceType('standard')}
+              >
+                <span className="service-name">Standard</span>
+                <span className="service-desc">Base rate (₹50 + ₹20/kg)</span>
+              </button>
+
+              <button
+                type="button"
+                role="radio"
+                aria-checked={serviceType === 'express'}
+                className={`service-option ${serviceType === 'express' ? 'service-option-active' : ''}`}
+                onClick={() => setServiceType('express')}
+              >
+                <span className="service-name">Express</span>
+                <span className="service-desc">Priority 1.5x rate</span>
+              </button>
+            </div>
+          </div>
 
           <div className="charge-preview">
-            Estimated charge: ₹{estimatedCharge}
+            <span className="charge-label">Estimated charge:</span>
+            <span className="charge-amount">₹{estimatedCharge}</span>
           </div>
 
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-primary btn-full"
             disabled={submitting || hubsLoading}
           >
-            {submitting ? 'Booking...' : 'Book Parcel'}
+            {submitting ? (
+              <span className="btn-loading">
+                <span className="spinner" aria-hidden="true" />
+                Booking parcel...
+              </span>
+            ) : (
+              'Book Parcel'
+            )}
           </button>
         </form>
-
-        {bookedTrackingId && (
-          <p className="info-banner">
-            Parcel booked successfully! Tracking ID: <strong>{bookedTrackingId}</strong>
-          </p>
-        )}
       </div>
     </section>
   );

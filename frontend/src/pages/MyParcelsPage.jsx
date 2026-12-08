@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import ParcelCard from '../components/ParcelCard';
 import { useAuth } from '../context/AuthContext';
 import { cancelParcel, fetchMyParcels } from '../services/api';
@@ -21,6 +21,7 @@ export default function MyParcelsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
+  const [actionSuccess, setActionSuccess] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
   useEffect(() => {
@@ -62,7 +63,13 @@ export default function MyParcelsPage() {
     const target = parcels.find((p) => p.trackingId === trackingId);
     if (!target?._id) return;
 
+    const confirmed = window.confirm(
+      `Are you sure you want to cancel parcel ${trackingId} to ${target.destinationCity}?`
+    );
+    if (!confirmed) return;
+
     setActionError('');
+    setActionSuccess('');
     try {
       const data = await cancelParcel(token, target._id);
       const updated = data.parcel || data;
@@ -71,6 +78,7 @@ export default function MyParcelsPage() {
           parcel._id === target._id ? { ...parcel, ...updated } : parcel
         )
       );
+      setActionSuccess(`Parcel ${trackingId} has been cancelled.`);
     } catch (err) {
       if (err.status === 401) {
         logout();
@@ -89,30 +97,81 @@ export default function MyParcelsPage() {
   return (
     <section className="page-container">
       <div className="page-header">
-        <h1>My Parcels</h1>
+        <div>
+          <h1 className="page-title">My Parcels</h1>
+          {!loading && !error && (
+            <p className="page-meta">
+              Showing {filteredParcels.length} of {parcels.length} parcel{parcels.length === 1 ? '' : 's'}
+            </p>
+          )}
+        </div>
 
         <div className="filter-bar">
-          <label htmlFor="status-filter">Filter by status:</label>
+          <label htmlFor="status-filter" className="filter-label">
+            Status:
+          </label>
           <select
             id="status-filter"
+            className="filter-select"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
             {STATUS_OPTIONS.map((status) => (
               <option key={status} value={status}>
-                {status}
+                {status === 'All' ? 'All statuses' : status}
               </option>
             ))}
           </select>
         </div>
       </div>
 
-      {loading && <p className="info-banner">Loading your parcels...</p>}
-      {error && <p className="error-text">{error}</p>}
-      {actionError && <p className="error-text">{actionError}</p>}
+      {loading && (
+        <div className="loading-box" role="status">
+          <span className="spinner spinner-dark" aria-hidden="true" />
+          <span>Loading your parcels...</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="alert alert-error" role="alert">
+          {error}
+        </div>
+      )}
+      {actionError && (
+        <div className="alert alert-error" role="alert">
+          {actionError}
+        </div>
+      )}
+      {actionSuccess && (
+        <div className="alert alert-success" role="status">
+          {actionSuccess}
+        </div>
+      )}
 
       {!loading && !error && filteredParcels.length === 0 && (
-        <p className="subtitle">No parcels found for the selected filter.</p>
+        <div className="empty-state">
+          <h2>
+            {parcels.length === 0 ? 'No parcels booked yet' : 'No matching parcels'}
+          </h2>
+          <p className="subtitle">
+            {parcels.length === 0
+              ? 'Book your first courier shipment to track it here.'
+              : `No parcels currently have status "${statusFilter}".`}
+          </p>
+          {parcels.length === 0 ? (
+            <Link to="/book" className="btn btn-primary">
+              Book a Parcel
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setStatusFilter('All')}
+            >
+              Show All Parcels
+            </button>
+          )}
+        </div>
       )}
 
       {!loading && !error && filteredParcels.length > 0 && (

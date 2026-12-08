@@ -12,14 +12,37 @@ export default function LoginPage() {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
+  function switchMode(nextMode) {
+    setMode(nextMode);
+    setError('');
+    setSuccessMsg('');
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
     setSuccessMsg('');
+
+    if (mode === 'register' && !name.trim()) {
+      setError('Please enter your full name.');
+      return;
+    }
+
+    if (!email.trim() || !email.includes('@')) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -30,8 +53,9 @@ export default function LoginPage() {
           password,
           phone: phone.trim()
         });
-        setSuccessMsg('Registration successful. You can now sign in.');
+        setSuccessMsg('Account created successfully. Please sign in below.');
         setMode('login');
+        setPassword('');
       } else {
         const data = await loginCustomer({
           email: email.trim(),
@@ -46,7 +70,7 @@ export default function LoginPage() {
         navigate(userRole === 'agent' ? '/agent' : '/my-parcels');
       }
     } catch (err) {
-      setError(err.message || 'Authentication failed.');
+      setError(err.message || 'Authentication failed. Please check your credentials.');
     } finally {
       setSubmitting(false);
     }
@@ -55,23 +79,54 @@ export default function LoginPage() {
   return (
     <section className="page-container">
       <div className="card form-card">
-        <h1>{mode === 'login' ? 'SwiftParcel Login' : 'Create Customer Account'}</h1>
+        <div className="auth-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'login'}
+            className={`auth-tab ${mode === 'login' ? 'auth-tab-active' : ''}`}
+            onClick={() => switchMode('login')}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'register'}
+            className={`auth-tab ${mode === 'register' ? 'auth-tab-active' : ''}`}
+            onClick={() => switchMode('register')}
+          >
+            Register
+          </button>
+        </div>
+
+        <h1 className="card-title">
+          {mode === 'login' ? 'Welcome back' : 'Create Customer Account'}
+        </h1>
         <p className="subtitle">
           {mode === 'login'
-            ? 'Sign in to book and track courier parcels.'
-            : 'Register a customer account to start booking parcels.'}
+            ? 'Sign in to book and track your courier parcels.'
+            : 'Register as a customer to start booking shipments.'}
         </p>
 
         {token && (
-          <p className="info-banner">
-            You are currently signed in. Signing in again will replace the active session.
-          </p>
+          <div className="alert alert-info">
+            You are currently signed in. Signing in again will switch your active session.
+          </div>
         )}
 
-        {error && <p className="error-text">{error}</p>}
-        {successMsg && <p className="info-banner">{successMsg}</p>}
+        {error && (
+          <div className="alert alert-error" role="alert">
+            {error}
+          </div>
+        )}
+        {successMsg && (
+          <div className="alert alert-success" role="status">
+            {successMsg}
+          </div>
+        )}
 
-        <form onSubmit={handleSubmit} className="form-stack">
+        <form onSubmit={handleSubmit} className="form-stack" noValidate>
           {mode === 'register' && (
             <>
               <label className="form-field">
@@ -80,15 +135,15 @@ export default function LoginPage() {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your name"
+                  placeholder="Enter your full name"
                   required
                 />
               </label>
 
               <label className="form-field">
-                <span>Phone</span>
+                <span>Phone Number (optional)</span>
                 <input
-                  type="text"
+                  type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="e.g. 9876543210"
@@ -98,7 +153,7 @@ export default function LoginPage() {
           )}
 
           <label className="form-field">
-            <span>Email</span>
+            <span>Email Address</span>
             <input
               type="email"
               value={email}
@@ -110,51 +165,38 @@ export default function LoginPage() {
 
           <label className="form-field">
             <span>Password</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-              required
-            />
+            <div className="password-input-wrap">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimum 6 characters"
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
           </label>
 
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting
-              ? 'Please wait...'
-              : mode === 'login'
-                ? 'Sign In'
-                : 'Register'}
+          <button type="submit" className="btn btn-primary btn-full" disabled={submitting}>
+            {submitting ? (
+              <span className="btn-loading">
+                <span className="spinner" aria-hidden="true" />
+                Please wait...
+              </span>
+            ) : mode === 'login' ? (
+              'Sign In'
+            ) : (
+              'Create Account'
+            )}
           </button>
         </form>
-
-        <div className="auth-switch">
-          {mode === 'login' ? (
-            <button
-              type="button"
-              className="link-button"
-              onClick={() => {
-                setMode('register');
-                setError('');
-                setSuccessMsg('');
-              }}
-            >
-              New customer? Create an account
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="link-button"
-              onClick={() => {
-                setMode('login');
-                setError('');
-                setSuccessMsg('');
-              }}
-            >
-              Already registered? Sign in
-            </button>
-          )}
-        </div>
       </div>
     </section>
   );
