@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import NavBar from './components/NavBar';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -5,7 +6,8 @@ import { AuthProvider } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
 import BookParcelPage from './pages/BookParcelPage';
 import MyParcelsPage from './pages/MyParcelsPage';
-import AgentPanel from './pages/AgentPanel';
+
+const AgentPanel = lazy(() => import('./pages/AgentPanel'));
 
 export default function App() {
   return (
@@ -35,7 +37,9 @@ export default function App() {
               path="/agent"
               element={
                 <ProtectedRoute requiredRole="agent">
-                  <AgentPanel />
+                  <Suspense fallback={<p className="info-banner">Loading agent tools…</p>}>
+                    <AgentPanel />
+                  </Suspense>
                 </ProtectedRoute>
               }
             />

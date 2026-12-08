@@ -7,7 +7,7 @@
 | Task | Title | Status | Verification |
 | --- | --- | --- | --- |
 | Task 1 | React Component Architecture, Routing & State | Completed | Verified (`vite build` passed; baseline JS: 172.35 kB / 55.85 kB gzip) |
-| Task 2 | API Consumption, Lazy Loading & Measured Performance | Pending | Pending |
+| Task 2 | API Consumption, Lazy Loading & Measured Performance | Completed | Verified (`vite build` split `AgentPanel-MPj20L2E.js` chunk; live API verification pending Task 3/4 backend) |
 | Task 3 | Express REST API, Middleware & JWT Authentication | Pending | Pending |
 | Task 4 | MongoDB, Mongoose, Validation & Business Rules | Pending | Pending |
 | Task 5 | Caching, Event-Driven Processing & Scaling | Pending | Pending |
@@ -32,7 +32,6 @@
 - [ ] 8. MongoDB Compass/Atlas showing saved Parcel document
 
 ## Pending Features
-- Task 2: Real API integration, status filter, lazy-loaded `AgentPanel`, bundle size table
 - Task 3: Express backend, 8 endpoints, middleware pipeline, JWT auth
 - Task 4: Mongoose schemas, seed script, business rules, error mapping
 - Task 5: `node-cache`, Postman timings, `EventEmitter` notifications, scaling analysis
@@ -41,4 +40,5 @@
 - None yet.
 
 ## Git Commits
-- `feat: implement React components and routing` (Task 1)
+- `feat: implement React components and routing` (Task 1, `d7502dc`)
+- `perf: connect frontend APIs and lazy-load AgentPanel` (Task 2)
