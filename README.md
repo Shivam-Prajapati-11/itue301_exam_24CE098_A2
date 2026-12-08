@@ -14,6 +14,40 @@ npm run dev
 
 Frontend runs at `http://localhost:5173`.
 
+## Backend Startup Instructions
+
+```bash
+cd backend
+cp .env.example .env
+npm install
+npm run seed
+npm start
+```
+
+Backend runs at `http://localhost:5000` (supports both `node server.js` and `npm start`).
+
+## MongoDB Configuration & Seed
+
+- Set `MONGO_URI` in `backend/.env` (default local: `mongodb://127.0.0.1:27017/swiftparcel`).
+- Run `npm run seed` inside `backend/` to idempotently seed 3 hubs (2 operational, 1 non-operational) and a development agent account (`agent@swiftparcel.in` / `agent123`).
+
+## API Endpoints (`/api/v1`)
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/v1/auth/register` | Public | Register a customer (`role` forced to `customer`) |
+| POST | `/api/v1/auth/login` | Public | Verify credentials and return JWT (1h expiry) |
+| GET | `/api/v1/hubs` | Public | List hubs |
+| PATCH | `/api/v1/hubs/:id` | Agent | Toggle hub `isOperational` |
+| POST | `/api/v1/parcels` | Customer | Book parcel with server-side charge & `SP...` trackingId |
+| GET | `/api/v1/parcels/my` | Customer | List logged-in customer's parcels (newest first) |
+| PATCH | `/api/v1/parcels/:id/cancel` | Owner | Cancel own `booked` parcel (`403` for non-owners) |
+| PATCH | `/api/v1/parcels/:id/status` | Agent | Advance parcel status (`booked -> in-transit -> out-for-delivery -> delivered`) |
+
+## Richardson Maturity Model (Task 3)
+
+**Level 2:** SwiftParcel exposes distinct resource URIs (`/hubs`, `/parcels`), uses standard HTTP verbs (`GET`, `POST`, `PATCH`) with appropriate status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`), and does not implement HATEOAS hypermedia links (Level 3).
+
 ## Bundle Size Comparison (Task 2)
 
 | Build Mode | Main JS Bundle | Gzip Size | Separate AgentPanel Chunk |
