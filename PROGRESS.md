@@ -10,7 +10,7 @@
 | Task 2 | API Consumption, Lazy Loading & Measured Performance | Completed | Verified (`vite build` split `AgentPanel-MPj20L2E.js` chunk; live API verification pending Task 3/4 backend) |
 | Task 3 | Express REST API, Middleware & JWT Authentication | Completed | Verified (all 8 endpoints, JWT/RBAC, 400/401/403/404/409) |
 | Task 4 | MongoDB, Mongoose, Validation & Business Rules | Completed | Verified (Customer/Hub/Parcel collections, seed, charge, transitions) |
-| Task 5 | Caching, Event-Driven Processing & Scaling | Pending | Pending |
+| Task 5 | Caching, Event-Driven Processing & Scaling | Completed | Verified (`X-Cache: MISS/HIT`, invalidation, `POST` 201 in 17ms before `[NOTIFY] done`) |
 
 ## Task 1 Checklist
 - [x] Vite React frontend initialized under `frontend/`
@@ -32,7 +32,7 @@
 - [ ] 8. MongoDB Compass/Atlas showing saved Parcel document
 
 ## Pending Features
-- Task 5: `node-cache`, Postman timings, `EventEmitter` notifications, scaling analysis
+- Finalize: capture genuine screenshots (Postman, DevTools Slow 3G, Compass) and generate `24CE098_SetA_Report.pdf`.
 
 ## Known Issues
 - None yet.
@@ -40,4 +40,5 @@
 ## Git Commits
 - `feat: implement React components and routing` (Task 1, `d7502dc`)
 - `perf: connect frontend APIs and lazy-load AgentPanel` (Task 2, `7cb28a5`)
-- `feat: implement Express API, Mongoose schemas, and parcel business rules` (Tasks 3 & 4)
+- `feat: implement Express API, Mongoose schemas, and parcel business rules` (Tasks 3 & 4, `2b9023a`)
+- `perf: add hub caching, async notifications, and scaling analysis` (Task 5)

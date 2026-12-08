@@ -48,6 +48,25 @@ Backend runs at `http://localhost:5000` (supports both `node server.js` and `npm
 
 **Level 2:** SwiftParcel exposes distinct resource URIs (`/hubs`, `/parcels`), uses standard HTTP verbs (`GET`, `POST`, `PATCH`) with appropriate status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`), and does not implement HATEOAS hypermedia links (Level 3).
 
+## Hub Cache Response-Time Evidence (Task 5)
+
+Measured against `GET /api/v1/hubs` (verifying `X-Cache: MISS` after cache invalidation and `X-Cache: HIT` on subsequent requests):
+
+| Reading | Cache MISS (ms) | Cache HIT (ms) |
+| --- | --- | --- |
+| 1 | 28.26 | 17.71 |
+| 2 | 11.71 | 13.97 |
+| 3 | 18.04 | 12.69 |
+| **Average** | **19.34 ms** | **14.79 ms** |
+
+*(Server-side `requestLogger` durations for the same requests: MISS `15 ms`, `7 ms`, `5 ms`; HIT `2 ms`, `0 ms`, `2 ms`.)*
+
+**Interpretation:** Cached `HIT` responses are faster on average because they serve the hub list directly from in-memory `node-cache` without querying MongoDB, though local HTTP overhead can vary across individual requests.
+
+## Scaling Analysis (Task 5)
+
+With three backend instances behind a load balancer, `node-cache` creates separate process-local caches, causing inconsistent cached data and incomplete invalidation across instances. Replace it with a shared **Redis** cache so all instances read and invalidate the same `hubs:all` key. Similarly, in-process `EventEmitter` events are local to the originating instance and are lost if that process crashes. Replace it with a durable message broker (such as RabbitMQ or Kafka) and independent worker consumers. Externalizing both cache state and background job queues keeps the Express instances stateless and horizontally scalable.
+
 ## Bundle Size Comparison (Task 2)
 
 | Build Mode | Main JS Bundle | Gzip Size | Separate AgentPanel Chunk |
