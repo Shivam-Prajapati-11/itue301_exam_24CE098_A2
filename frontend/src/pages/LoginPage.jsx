@@ -33,12 +33,22 @@ export default function LoginPage() {
       return;
     }
 
-    if (!email.trim() || !email.includes('@')) {
+    if (mode === 'register' && phone.trim() && !/^\d{10}$/.test(phone.trim())) {
+      setError('Phone number must be 10 digits.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError('Please enter a valid email address.');
       return;
     }
 
-    if (password.length < 6) {
+    if (!password) {
+      setError('Please enter your password.');
+      return;
+    }
+
+    if (mode === 'register' && password.length < 6) {
       setError('Password must be at least 6 characters.');
       return;
     }

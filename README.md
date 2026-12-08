@@ -72,6 +72,6 @@ With three backend instances behind a load balancer, `node-cache` creates separa
 | Build Mode | Main JS Bundle | Gzip Size | Separate AgentPanel Chunk |
 | --- | --- | --- | --- |
 | Before Lazy Loading (Task 1 baseline) | 172.35 kB | 55.85 kB | None (bundled in main) |
-| After `React.lazy` + `Suspense` (Task 2) | 180.12 kB | 58.12 kB | `AgentPanel-BpxIbEKR.js` (0.35 kB / 0.25 kB gzip) |
+| After `React.lazy` + `Suspense` (Task 2) | 180.30 kB | 58.17 kB | `AgentPanel--6CKtDca.js` (0.35 kB / 0.25 kB gzip) |
 
 *Note: The Task 2 build also includes `services/api.js` and live API integration code added alongside lazy loading; `AgentPanel` is split into its own chunk so it downloads only when `/agent` is opened.*
